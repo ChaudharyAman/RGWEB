@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 
+
 const services = [
   {
     title: "Software Product Engineering",
     id: "software-product-engineering",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "Custom software products built for performance and growth.",
     icon: (
       <svg className="w-6 h-6 text-[#80142a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
@@ -14,7 +15,7 @@ const services = [
   {
     title: "Dedicated Software Teams",
     id: "dedicated-teams",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "Skilled teams dedicated to your projects and business goals.",
     icon: (
       <svg className="w-6 h-6 text-[#c89b4e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -24,7 +25,7 @@ const services = [
   {
     title: "QA & Testing",
     id: "qa-testing",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "Software testing to ensure quality, reliability, and performance.",
     icon: (
       <svg className="w-6 h-6 text-[#80142a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -34,7 +35,7 @@ const services = [
   {
     title: "Application Development",
     id: "app-development",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "Modern web and mobile apps with seamless user experiences.",
     icon: (
       <svg className="w-6 h-6 text-[#c89b4e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
@@ -44,7 +45,7 @@ const services = [
   {
     title: "E-Commerce",
     id: "ecommerce",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "Scalable online stores with secure payments and smooth shopping.",
     icon: (
       <svg className="w-6 h-6 text-[#80142a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -54,7 +55,7 @@ const services = [
   {
     title: "Data Engineering",
     id: "data-engineering",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "Efficient data systems that turn information into useful insights.",
     icon: (
       <svg className="w-6 h-6 text-[#c89b4e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
@@ -64,7 +65,7 @@ const services = [
   {
     title: "Artificial Intelligence",
     id: "ai",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "AI solutions that automate tasks and enable smarter decisions.",
     icon: (
       <svg className="w-6 h-6 text-[#80142a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -74,7 +75,7 @@ const services = [
   {
     title: "Cloud Services",
     id: "cloud-services",
-    desc: "Enterprise-grade solutions built for scale, performance, and reliability.",
+    desc: "Secure cloud solutions for flexible and scalable operations.",
     icon: (
       <svg className="w-6 h-6 text-[#c89b4e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z" />
@@ -82,6 +83,7 @@ const services = [
     ),
   }
 ];
+
 
 export default function Services() {
   return (

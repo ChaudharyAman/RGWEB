@@ -71,7 +71,7 @@ export default function Hero() {
   const phone = "+91 9818648467";
 
   return (
-    <section id="hero" className="relative mt-14 sm:mt-16 min-h-[515px] md:min-h-[545px] lg:min-h-[612px] flex items-center bg-[#07152b] overflow-hidden">
+    <section id="hero" className="relative mt-14 sm:mt-16 lg:mt-[76px] lg:h-[calc(100svh-172px)] lg:min-h-0 lg:py-0 min-h-[515px] md:min-h-[545px] flex items-center bg-[#07152b] overflow-hidden">
       {/* Background Image Layer */}
       <div className="absolute inset-0 z-0">
         <img
@@ -84,7 +84,7 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#07152b] via-transparent to-[#07152b]/30" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-[50px] sm:py-[64px] lg:py-[76px]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-[40px] sm:py-[50px] lg:py-[60px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Main Left Content */}
           <div className="lg:col-span-7 xl:col-span-8 text-left">

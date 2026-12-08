@@ -43,11 +43,11 @@ export default function StatsRibbon() {
   ];
 
   return (
-    <div className="w-full bg-[#f8f9fa] border-b border-gray-200 py-4 sm:py-5">
+    <div className="w-full bg-[#f8f9fa] border-b border-gray-200 py-1.5 sm:py-2 lg:py-[10px]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
           {stats.map((stat) => (
-            <div key={stat.id} className="flex items-center gap-3.5 py-3 sm:py-0 px-4 first:pl-0 last:pr-0">
+            <div key={stat.id} className="flex items-center gap-3.5 py-1.5 sm:py-0 px-4 first:pl-0 last:pr-0">
               <div className="flex-shrink-0 text-slate-700">
                 {stat.icon}
               </div>

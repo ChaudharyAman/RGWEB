@@ -1,3 +1,4 @@
+
 import { motion } from "framer-motion";
 
 const solutions = [
@@ -5,57 +6,57 @@ const solutions = [
     title: "Human Resource Management",
     id: "hr-management",
     code: "H",
-    desc: "Professional Human Resource solutions for staffing recruiting companies, covering recruitment consent and workforce needs.",
+    desc: "HR solutions for staffing recruiting companies and recruitment consent management.",
     link: "/solutions/hr-management",
   },
   {
     title: "Supply Chain Management",
     id: "supply-chain",
     code: "S",
-    desc: "Professional supply chain management solutions tailored for business efficiency.",
+    desc: "Streamlined supply chains for efficient business operations.",
   },
   {
     title: "Operations Management",
     id: "operations",
     code: "O",
-    desc: "Professional operations management solutions tailored for business efficiency.",
+    desc: "Smart solutions to improve workflows and operational efficiency.",
   },
   {
     title: "Financial Management",
     id: "financial-management",
     code: "F",
-    desc: "Professional financial management solutions tailored for business efficiency.",
+    desc: "Efficient financial planning, tracking, and business management.",
   },
   {
     title: "Workforce Management",
     id: "workforce-management",
     code: "W",
-    desc: "Efficient workforce management solutions for staffing recruiting companies, designed to optimize business operations.",
+    desc: "Workforce solutions for staffing recruiting companies and team optimization.",
     link: "/solutions/workforce-management",
   },
   {
     title: "CRM Solutions",
     id: "crm",
     code: "C",
-    desc: "Smart CRM solutions for staffing recruiting companies to manage client relationships and recruitment activities.",
+    desc: "CRM solutions for staffing recruiting companies to manage client relationships.",
   },
   {
     title: "Web Portals",
     id: "web-portals",
     code: "W",
-    desc: "Custom web portals for staffing recruiting companies, simplifying recruitment processes and business communication.",
+    desc: "Custom web portals for recruitment processes and business communication.",
   },
   {
     title: "Content Management System",
     id: "cms",
     code: "C",
-    desc: "Professional content management system solutions tailored for business efficiency.",
+    desc: "Easy content management for organized and efficient workflows.",
   },
   {
     title: "Document Management",
     id: "document-management",
     code: "D",
-    desc: "Secure document management solutions supporting recruitment consent, organized records, and efficient workflows.",
+    desc: "Secure document handling with recruitment consent and organized records.",
   },
   {
     title: "E-Learning Solutions",
@@ -67,7 +68,7 @@ const solutions = [
     title: "Asset Management",
     id: "asset-management",
     code: "A",
-    desc: "Professional asset management solutions tailored for business efficiency.",
+    desc: "Smart asset tracking to improve resource utilization and control.",
   },
 ];
 
@@ -75,10 +76,10 @@ export default function Solutions() {
   return (
     <section
       id="solutions"
-      className="py-12 sm:py-16 bg-white border-t border-gray-100"
+      className="pt-[19px] sm:pt-[27px] pb-8 sm:pb-10 bg-white border-t border-gray-100"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-9">
+        <div className="text-center max-w-3xl mx-auto mb-6">
           <motion.h2
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -96,7 +97,7 @@ export default function Solutions() {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {solutions.map((solution, index) => (
             <motion.div
               key={solution.title}
@@ -110,12 +111,12 @@ export default function Solutions() {
                   window.location.href = solution.link;
                 }
               }}
-              className={`p-5.5 rounded-xl border border-gray-200/90 bg-white hover:border-[#c89b4e] hover:shadow-md transition-all duration-300 group flex flex-col justify-between ${
+              className={`p-[15px] rounded-xl border border-gray-200/90 bg-white hover:border-[#c89b4e] hover:shadow-md transition-all duration-300 group flex flex-col justify-between ${
                 solution.link ? "cursor-pointer" : ""
               }`}
             >
               <div>
-                <div className="mb-4">
+                <div className="mb-3">
                   <span className="w-9 h-9 rounded-lg bg-[#07152b] text-white flex items-center justify-center font-bold text-sm tracking-wider group-hover:bg-[#80142a] transition-colors">
                     {solution.code}
                   </span>
