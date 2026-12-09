@@ -41,21 +41,19 @@ export default function WorkforceManagement() {
                         {/* Right Side - Paragraph */}
                         <div>
                             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                                Manage your workforce more effectively with practical
-                                workforce solutions designed around your business goals.
-                                We help organizations improve staffing, resource planning,
-                                employee coordination, and overall operational efficiency.
-                                Our approach helps businesses build a well-organized and
-                                productive workforce that can adapt to changing business needs.
+                                Manage your workforce effectively with professional staffing
+                                services and human resource management solutions designed around
+                                your business goals. As a trusted recruitment agency, we help
+                                organizations improve staffing, resource planning, and employee
+                                coordination for a productive workforce.
                             </p>
 
                             <p className="text-slate-600 text-sm sm:text-base leading-relaxed mt-4">
-                                We provide flexible staffing solutions and workforce
-                                management support to help businesses manage resources
-                                efficiently. From workforce planning and resource allocation
-                                to staffing support and workforce optimization, our solutions
-                                are designed to improve productivity and create a more
-                                efficient working environment.
+                                We provide flexible staffing solutions through experienced
+                                recruitment consultants and workforce management support.
+                                As a reliable staffing agency serving recruitment agencies
+                                in Delhi, we help businesses manage resources, improve
+                                productivity, and create efficient working environments.
                             </p>
                         </div>
 

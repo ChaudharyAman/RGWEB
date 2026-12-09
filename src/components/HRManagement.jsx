@@ -42,20 +42,18 @@ export default function HRManagement() {
                         {/* Right Side - Paragraph */}
                         <div>
                             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                                Build a stronger and more capable workforce with our
-                                professional HR and staffing services. As a best staffing
-                                company for businesses, we provide end-to-end recruitment
-                                services that help businesses identify, attract, and hire
-                                the right talent.
+                                Build a stronger workforce with our professional staffing services
+                                and human resource management. As a trusted recruitment agency and
+                                staffing agency, we provide end-to-end recruitment services to help
+                                businesses identify, attract, and hire the right talent.
                             </p>
 
                             <p className="text-slate-600 text-sm sm:text-base leading-relaxed mt-4">
-                                Our staffing solutions and workforce solutions are
-                                designed to support changing business needs, improve
-                                hiring efficiency, and build reliable teams. As a
-                                professional staffing recruiting company, we focus on
-                                practical recruitment strategies and recruitment consent
-                                to create a smooth and effective hiring experience.
+                                Our staffing solutions support business needs through experienced
+                                recruitment consultants and tailored workforce solutions. As one of
+                                the recruitment agencies in Delhi, we focus on efficient hiring
+                                strategies and recruitment consent to create a smooth hiring
+                                experience.
                             </p>
                         </div>
 
