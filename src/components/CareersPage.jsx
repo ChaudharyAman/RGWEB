@@ -2,8 +2,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import GoogleIdentityButton from "./GoogleIdentityButton";
 import CountryPhoneInput from "./CountryPhoneInput";
+import ExperienceGapSection from "./ExperienceGapSection";
 import { parsePhoneNumber, validatePhoneNumber } from "../utils/countries";
 import { resolvePublicApiBase } from "../lib/apiBase";
+import {
+  buildExperiencePayload,
+  calculateTotalExperienceYears,
+  detectExperienceGaps,
+  mapProfileExperienceToFormItems,
+  validateExperienceAndGaps,
+} from "../utils/experienceGap";
 
 const TOKEN_KEY = "applicant_token";
 const USER_KEY = "applicant_user";
@@ -716,6 +724,12 @@ const formatDate = (value) => {
     const [errors, setErrors] = useState({});
     const [usingProfileResume, setUsingProfileResume] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [experienceEntries, setExperienceEntries] = useState([]);
+    const [gapExplanations, setGapExplanations] = useState({});
+    const [experienceErrors, setExperienceErrors] = useState({ itemErrors: {}, gapErrors: {} });
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
+
+    const detectedGaps = useMemo(() => detectExperienceGaps(experienceEntries), [experienceEntries]);
 
     useEffect(() => {
       if (!isOpen) return;
@@ -723,6 +737,14 @@ const formatDate = (value) => {
       setErrors({});
       setUsingProfileResume(Boolean(profile?.resumeUrl));
       setSubmitted(false);
+      setExperienceEntries(
+        Array.isArray(profile?.workExperience) && profile.workExperience.length > 0
+          ? mapProfileExperienceToFormItems(profile.workExperience)
+          : []
+      );
+      setGapExplanations({});
+      setExperienceErrors({ itemErrors: {}, gapErrors: {} });
+      setDeclarationAccepted(false);
     }, [isOpen, applicant, profile, job?._id]);
 
     if (!job) {
@@ -765,8 +787,18 @@ const formatDate = (value) => {
         }
       }
 
+      const expValidation = validateExperienceAndGaps(experienceEntries, gapExplanations);
+      setExperienceErrors({
+        itemErrors: expValidation.itemErrors,
+        gapErrors: expValidation.gapErrors,
+      });
+
+      if (!declarationAccepted) {
+        nextErrors.declaration = "Please accept the declaration and background verification consent before submitting.";
+      }
+
       setErrors(nextErrors);
-      return Object.keys(nextErrors).length === 0;
+      return Object.keys(nextErrors).length === 0 && expValidation.isValid;
     };
 
     const handleSubmit = async (event) => {
@@ -785,7 +817,17 @@ const formatDate = (value) => {
         if (form.expectedCTC) payload.append("expectedCTC", form.expectedCTC);
         if (form.noticePeriod) payload.append("noticePeriod", form.noticePeriod);
         if (form.coverNote.trim()) payload.append("coverNote", form.coverNote.trim());
+        if (experienceEntries.length > 0) {
+          const expPayload = buildExperiencePayload(experienceEntries, detectedGaps, gapExplanations);
+          payload.append("workExperience", JSON.stringify(expPayload.workExperience));
+          payload.append("experienceGaps", JSON.stringify(expPayload.experienceGaps));
+          const derivedYears = calculateTotalExperienceYears(experienceEntries);
+          if (derivedYears) {
+            payload.append("totalExperienceYears", derivedYears);
+          }
+        }
         payload.append("source", "Resource Gateway");
+        payload.append("declarationAccepted", declarationAccepted ? "true" : "false");
 
         if (usingProfileResume && profile?.resumeUrl) {
           payload.append("useProfileResume", "true");
@@ -1017,6 +1059,25 @@ const formatDate = (value) => {
                   <input type="number" className="input-shell" value={form.noticePeriod} onChange={(event) => setForm((current) => ({ ...current, noticePeriod: event.target.value }))} />
                 </div>
                 <div className="sm:col-span-2">
+                  <ExperienceGapSection
+                    entries={experienceEntries}
+                    onChangeEntries={setExperienceEntries}
+                    detectedGaps={detectedGaps}
+                    gapExplanations={gapExplanations}
+                    onChangeGapExplanation={(gapKey, value) => {
+                      setGapExplanations((prev) => ({ ...prev, [gapKey]: value }));
+                      if (experienceErrors.gapErrors?.[gapKey]) {
+                        setExperienceErrors((prev) => ({
+                          ...prev,
+                          gapErrors: { ...prev.gapErrors, [gapKey]: undefined },
+                        }));
+                      }
+                    }}
+                    itemErrors={experienceErrors.itemErrors}
+                    gapErrors={experienceErrors.gapErrors}
+                  />
+                </div>
+                <div className="sm:col-span-2">
                   <label className="label-shell">Cover Note</label>
                   <textarea rows={4} className="input-shell resize-none" value={form.coverNote} onChange={(event) => setForm((current) => ({ ...current, coverNote: event.target.value.slice(0, 500) }))} placeholder="Anything you want the hiring team to know?" />
                 </div>
@@ -1054,6 +1115,36 @@ const formatDate = (value) => {
                     </div>
                   )}
                   <FieldError message={errors.resume} />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-[20px] border p-4 transition ${
+                      errors.declaration
+                        ? "border-red-300 bg-red-50/70"
+                        : declarationAccepted
+                          ? "border-cyan-200 bg-cyan-50/50"
+                          : "border-slate-200 bg-slate-50/80 hover:border-slate-300"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={declarationAccepted}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setDeclarationAccepted(checked);
+                        if (checked && errors.declaration) {
+                          setErrors((current) => ({ ...current, declaration: undefined }));
+                        }
+                      }}
+                      className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
+                    />
+                    <span className="text-xs leading-6 text-slate-700">
+                      I hereby declare that my employment history and professional background details are true and accurate, with no known unresolved issues. I also consent to Resource Gateway Consulting Pvt. Ltd., its subsidiaries, affiliates, and clients conducting background verification for this and any future employment opportunities.{" "}
+                      <span className="font-bold text-red-600">*</span>
+                    </span>
+                  </label>
+                  <FieldError message={errors.declaration} />
                 </div>
               </div>
 
@@ -2246,16 +2337,13 @@ const formatDate = (value) => {
                         Showing {filteredJobs.length} of {jobs.length} opportunities
                       </h2>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      {activeFilterCount ? (
+                    {activeFilterCount ? (
+                      <div className="flex flex-wrap gap-2">
                         <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600">
                           {activeFilterCount} active filter{activeFilterCount === 1 ? "" : "s"}
                         </span>
-                      ) : null}
-                      <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600">
-                        TalentCIO-powered applications
-                      </span>
-                    </div>
+                      </div>
+                    ) : null}
                   </div>
 
                   {filteredJobs.length === 0 ? (
