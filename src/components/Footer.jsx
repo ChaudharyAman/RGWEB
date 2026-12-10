@@ -51,6 +51,8 @@ export default function Footer() {
               <img
                 src="/logo-footer.png"
                 alt="Resource Gateway"
+                loading="lazy"
+                decoding="async"
                 className="h-12 sm:h-14 w-auto object-contain rounded-lg"
               />
             </a>

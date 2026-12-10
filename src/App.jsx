@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import './App.css'
 import Navbar from './components/navbar'
-import Hero from './components/hero'
-import StatsRibbon from './components/StatsRibbon'
-import About from './components/about'
-import Services from './components/services'
-import Solutions from './components/solution'
-import Technologies from './components/technologies'
-import CTA from './components/cta'
 import Footer from './components/Footer'
-import PrivacyBanner from './components/PrivacyBanner'
-import CareersPage from './components/CareersPage'
+
+const Hero = lazy(() => import('./components/hero'))
+const StatsRibbon = lazy(() => import('./components/StatsRibbon'))
+const About = lazy(() => import('./components/about'))
+const Services = lazy(() => import('./components/services'))
+const Solutions = lazy(() => import('./components/solution'))
+const Technologies = lazy(() => import('./components/technologies'))
+const CTA = lazy(() => import('./components/cta'))
+const PrivacyBanner = lazy(() => import('./components/PrivacyBanner'))
+const CareersPage = lazy(() => import('./components/CareersPage'))
 
 const getCurrentPath = () => {
   if (typeof window === 'undefined') {
@@ -92,22 +93,26 @@ function App() {
 
   return (
     <div className="relative overflow-x-hidden bg-white min-h-screen text-slate-800">
-      <PrivacyBanner />
+      <Suspense fallback={null}>
+        <PrivacyBanner />
+      </Suspense>
       <Navbar currentPath={currentPath} />
 
-      {isCareersPage ? (
-        <CareersPage />
-      ) : (
-        <main>
-          <Hero />
-          <StatsRibbon />
-          <About />
-          <Services />
-          <Solutions />
-          <Technologies />
-          <CTA />
-        </main>
-      )}
+      <Suspense fallback={<div className="min-h-screen bg-white" />}>
+        {isCareersPage ? (
+          <CareersPage />
+        ) : (
+          <main>
+            <Hero />
+            <StatsRibbon />
+            <About />
+            <Services />
+            <Solutions />
+            <Technologies />
+            <CTA />
+          </main>
+        )}
+      </Suspense>
 
       <Footer />
     </div>

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import GoogleIdentityButton from "./GoogleIdentityButton";
 import CountryPhoneInput from "./CountryPhoneInput";
 import ExperienceGapSection from "./ExperienceGapSection";
@@ -1459,6 +1459,13 @@ const formatDate = (value) => {
     const [jobsLoading, setJobsLoading] = useState(true);
     const [jobsError, setJobsError] = useState("");
     const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const jobDetailCacheRef = useRef(new Map());
+
+    useEffect(() => {
+      const timer = setTimeout(() => setDebouncedSearch(search), 200);
+      return () => clearTimeout(timer);
+    }, [search]);
     const [selectedDepartments, setSelectedDepartments] = useState([]);
     const [selectedJobTypes, setSelectedJobTypes] = useState([]);
     const [selectedLocationMode, setSelectedLocationMode] = useState("all");
@@ -1625,36 +1632,60 @@ const formatDate = (value) => {
       let active = true;
       const controller = new AbortController();
 
+      const fetchJobsPage = async (page) => {
+        const response = await fetch(`${apiBase}/api/public/resource-gateway/jobs?page=${page}&limit=24&summary=true`, {
+          signal: controller.signal,
+        });
+
+        let payload = {};
+        try {
+          payload = await response.json();
+        } catch {
+          payload = {};
+        }
+
+        if (!response.ok) {
+          throw new Error(extractMessage(payload, "Unable to load careers right now."));
+        }
+
+        return payload;
+      };
+
       const fetchJobs = async () => {
         try {
           setJobsLoading(true);
           setJobsError("");
-          const response = await fetch(`${apiBase}/api/public/resource-gateway/jobs?limit=100`, {
-            signal: controller.signal,
-          });
 
-          let payload = {};
-          try {
-            payload = await response.json();
-          } catch {
-            payload = {};
-          }
-
-          if (!response.ok) {
-            throw new Error(extractMessage(payload, "Unable to load careers right now."));
-          }
-
+          const firstPayload = await fetchJobsPage(1);
           if (!active) return;
-          const nextJobs = Array.isArray(payload.jobs) ? payload.jobs : [];
-          setJobs(nextJobs);
-          setSelectedJobId((current) => current || nextJobs[0]?._id || "");
+
+          const initialJobs = Array.isArray(firstPayload.jobs) ? firstPayload.jobs : [];
+          const uniqueInitial = Array.from(new Map(initialJobs.map((job) => [job._id, job])).values());
+          setJobs(uniqueInitial);
+          setSelectedJobId((current) => current || uniqueInitial[0]?._id || "");
+          setJobsLoading(false);
+
+          const totalPages = Math.max(Number(firstPayload.totalPages) || 1, 1);
+          if (totalPages > 1) {
+            const remainingPages = await Promise.all(
+              Array.from({ length: totalPages - 1 }, (_, index) => fetchJobsPage(index + 2))
+            );
+            if (!active) return;
+
+            const mergedJobs = [...uniqueInitial];
+            remainingPages.forEach((pagePayload) => {
+              if (Array.isArray(pagePayload?.jobs)) {
+                mergedJobs.push(...pagePayload.jobs);
+              }
+            });
+            const uniqueJobs = Array.from(new Map(mergedJobs.map((job) => [job._id, job])).values());
+            setJobs(uniqueJobs);
+            setSelectedJobId((current) => current || uniqueJobs[0]?._id || "");
+          }
         } catch (error) {
           if (!active || error.name === "AbortError") return;
           setJobsError(error.message || "Unable to load careers right now.");
-        } finally {
-          if (active) {
-            setJobsLoading(false);
-          }
+          setJobsLoading(false);
         }
       };
 
@@ -1693,36 +1724,45 @@ const formatDate = (value) => {
       [jobs]
     );
 
+    const indexedJobs = useMemo(
+      () =>
+        jobs.map((job) => ({
+          job,
+          jobDepartment: job.roleDetails?.department || "General",
+          jobType: job.roleDetails?.employmentType || "Full-time",
+          locationMode: getLocationMode(job.requirements?.location),
+          experienceCeiling: Number(job.requirements?.experienceMax || job.requirements?.experienceMin || 0),
+          searchText: [
+            job.publicJobTitle,
+            job.roleDetails?.title,
+            job.roleDetails?.department,
+            job.companyId?.name,
+            job.client,
+            stripHtml(job.publicJobDescription),
+            ...getJobSkills(job),
+          ]
+            .join(" ")
+            .toLowerCase(),
+        })),
+      [jobs]
+    );
+
     const filteredJobs = useMemo(() => {
-      const query = search.trim().toLowerCase();
+      const query = debouncedSearch.trim().toLowerCase();
+      const minExp = experienceFloor ? Number(experienceFloor) : 0;
 
-      return jobs.filter((job) => {
-        const jobDepartment = job.roleDetails?.department || "General";
-        const jobType = job.roleDetails?.employmentType || "Full-time";
-        const locationMode = getLocationMode(job.requirements?.location);
-        const experienceCeiling = Number(job.requirements?.experienceMax || job.requirements?.experienceMin || 0);
+      return indexedJobs
+        .filter(({ jobDepartment, jobType, locationMode, experienceCeiling, searchText }) => {
+          const matchesQuery = !query || searchText.includes(query);
+          const matchesDepartment = selectedDepartments.length === 0 || selectedDepartments.includes(jobDepartment);
+          const matchesJobType = selectedJobTypes.length === 0 || selectedJobTypes.includes(jobType);
+          const matchesLocation = selectedLocationMode === "all" || selectedLocationMode === locationMode;
+          const matchesExperience = !minExp || experienceCeiling >= minExp;
 
-        const matchesQuery = !query || [
-          job.publicJobTitle,
-          job.roleDetails?.title,
-          job.roleDetails?.department,
-          job.companyId?.name,
-          job.client,
-          stripHtml(job.publicJobDescription),
-          ...getJobSkills(job),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(query);
-
-        const matchesDepartment = selectedDepartments.length === 0 || selectedDepartments.includes(jobDepartment);
-        const matchesJobType = selectedJobTypes.length === 0 || selectedJobTypes.includes(jobType);
-        const matchesLocation = selectedLocationMode === "all" || selectedLocationMode === locationMode;
-        const matchesExperience = !experienceFloor || experienceCeiling >= Number(experienceFloor);
-
-        return matchesQuery && matchesDepartment && matchesJobType && matchesLocation && matchesExperience;
-      });
-    }, [experienceFloor, jobs, search, selectedDepartments, selectedJobTypes, selectedLocationMode]);
+          return matchesQuery && matchesDepartment && matchesJobType && matchesLocation && matchesExperience;
+        })
+        .map((entry) => entry.job);
+    }, [debouncedSearch, experienceFloor, indexedJobs, selectedDepartments, selectedJobTypes, selectedLocationMode]);
 
     useEffect(() => {
       if (filteredJobs.length === 0) {
@@ -1737,8 +1777,16 @@ const formatDate = (value) => {
     }, [filteredJobs, selectedJobId]);
 
     useEffect(() => {
-      if (!selectedJobId) {
-        setSelectedJobDetail(null);
+      if (!selectedJobId || (!workspaceOpen && !applyOpen)) {
+        if (!selectedJobId) {
+          setSelectedJobDetail(null);
+        }
+        return;
+      }
+
+      const cachedDetail = jobDetailCacheRef.current.get(selectedJobId);
+      if (cachedDetail) {
+        setSelectedJobDetail(cachedDetail);
         return;
       }
 
@@ -1756,6 +1804,9 @@ const formatDate = (value) => {
             throw new Error(extractMessage(payload, "Unable to load full role details."));
           }
           if (!active) return;
+          if (payload.job) {
+            jobDetailCacheRef.current.set(selectedJobId, payload.job);
+          }
           setSelectedJobDetail(payload.job || null);
         } catch (error) {
           if (!active || error.name === "AbortError") return;
@@ -1773,7 +1824,7 @@ const formatDate = (value) => {
         active = false;
         controller.abort();
       };
-    }, [selectedJobId, apiBase]);
+    }, [selectedJobId, workspaceOpen, applyOpen, apiBase]);
 
     const selectedJob = selectedJobDetail?._id === selectedJobId
       ? selectedJobDetail
@@ -2373,7 +2424,7 @@ const formatDate = (value) => {
                         key={job._id}
                         initial={{ opacity: 0, y: 18 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.04 }}
+                        transition={{ delay: Math.min(index, 6) * 0.03 }}
                         className="w-full rounded-[28px] border border-white/80 bg-white p-6 text-left shadow-[0_16px_40px_rgba(15,23,42,0.08)] transition-all hover:-translate-y-0.5 hover:border-cyan-200"
                       >
                         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

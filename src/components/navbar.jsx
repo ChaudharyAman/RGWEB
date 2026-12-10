@@ -334,9 +334,9 @@ export default function Navbar({ currentPath = "/" }) {
 
                 {/* Certifications - Mobile */}
                 <div className="mt-4 p-3 bg-gray-50 border-t border-gray-200 flex items-center justify-center gap-3">
-                  <img src="/iso-27001.png" alt="ISO 27001" className="h-10 w-auto object-contain" />
-                  <img src="/iso-9001.png" alt="ISO 9001" className="h-10 w-auto object-contain" />
-                  <img src="/cmmi.png" alt="CMMI" className="h-7 w-auto object-contain" />
+                  <img src="/iso-27001.png" alt="ISO 27001" loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
+                  <img src="/iso-9001.png" alt="ISO 9001" loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
+                  <img src="/cmmi.png" alt="CMMI" loading="lazy" decoding="async" className="h-7 w-auto object-contain" />
                 </div>
               </div>
             </motion.div>

@@ -8,6 +8,8 @@ export default function StrategyExecution() {
         <img
           src="/strategy-bg.jpg"
           alt="Resource Gateway Strategy to Execution"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover opacity-35"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#07152b] via-[#07152b]/95 via-55% to-[#07152b]/85" />
